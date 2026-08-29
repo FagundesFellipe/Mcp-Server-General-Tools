@@ -10,6 +10,12 @@ dependencies = [
     "structlog>=26.1.0",
 ]
 
+[dependency-groups]
+dev = [
+    "pytest>=8.0.0",
+    "ruff>=0.14.0",
+]
+
 [project.scripts]
 mcp-hub = "mcp_hub.app.main:run_server"
 

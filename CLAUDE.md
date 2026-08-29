@@ -33,6 +33,8 @@ Note: the `makefile` declares more `.PHONY` targets (`lint`, `format`, `check`, 
 
 Four-space indent, type annotations, concise module docstrings, double quotes. `snake_case` for modules/functions/variables, `PascalCase` for classes. Prefer explicit registration function names (`register_sum_two_values_tool`) and keep the public MCP name explicit in the decorator (`name="sum_two_integers"`).
 
+All docstrings must be written in pt-BR (Brazilian Portuguese), including module, class, and function/method docstrings.
+
 ## Security & Configuration
 
 Copy `.env.example` to `.env`; never commit `.env` or secrets. Keep transport/host/port/log-level config centralized in `Settings`, and preserve the `/health` endpoint since Docker's healthcheck depends on it.

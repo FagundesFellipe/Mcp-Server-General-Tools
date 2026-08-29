@@ -4,7 +4,7 @@ from mcp.server import MCPServer
 
 
 def register_greeting_resource(mcp: MCPServer) -> None:
-    """Register the existing greeting resource."""
+    """Registra o recurso de saudação existente."""
 
     @mcp.resource("greeting://{name}")
     def greeting(name: str) -> str:

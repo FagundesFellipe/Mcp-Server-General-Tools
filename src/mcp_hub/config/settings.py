@@ -1,9 +1,9 @@
-"""Configuração carregada de variáveis de ambiente e arquivos locais opcionais. env."""
+"""Configuração carregada de variáveis de ambiente e de arquivos .env opcionais."""
 
 from functools import lru_cache
 from typing import Literal
 
-from pydantic import AliasChoices, AnyHttpUrl, Field
+from pydantic import AliasChoices, AnyHttpUrl, Field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 TransportType = Literal["stdio", "streamable-http"]
@@ -30,7 +30,9 @@ class Settings(BaseSettings):
         validation_alias=AliasChoices("MCP_TRANSPORT_TYPE", "TRANSPORT_TYPE"),
     )
     server_url: AnyHttpUrl = Field(
-        default="http://127.0.0.1:8055/mcp", validate_default=True
+        default="http://127.0.0.1:8055/mcp",
+        validate_default=True,
+        validation_alias=AliasChoices("MCP_SERVER_URL"),
     )
     bind_host: str = Field(
         default="0.0.0.0",
@@ -47,6 +49,38 @@ class Settings(BaseSettings):
         default="INFO",
         validation_alias=AliasChoices("MCP_LOG_LEVEL", "LOG_LEVEL"),
     )
+    allowed_hosts_value: str = Field(
+        default="",
+        validation_alias=AliasChoices("MCP_ALLOWED_HOSTS"),
+    )
+    allowed_origins_value: str = Field(
+        default="",
+        validation_alias=AliasChoices("MCP_ALLOWED_ORIGINS"),
+    )
+
+    @model_validator(mode="after")
+    def require_production_hosts(self) -> "Settings":
+        """Rejeita a inicialização em produção sem uma allowlist explícita de Host."""
+        if self.environment == "production" and not self.allowed_hosts:
+            raise ValueError(
+                "MCP_ALLOWED_HOSTS must define the public Host headers in production."
+            )
+        return self
+
+    @property
+    def allowed_hosts(self) -> list[str]:
+        """Retorna a allowlist configurada para o cabeçalho Host."""
+        return _parse_csv(self.allowed_hosts_value)
+
+    @property
+    def allowed_origins(self) -> list[str]:
+        """Retorna as origens de navegador autorizadas a chamar o endpoint MCP."""
+        return _parse_csv(self.allowed_origins_value)
+
+
+def _parse_csv(value: str) -> list[str]:
+    """Interpreta uma configuração separada por vírgulas, descartando valores vazios."""
+    return [item.strip() for item in value.split(",") if item.strip()]
 
 
 @lru_cache

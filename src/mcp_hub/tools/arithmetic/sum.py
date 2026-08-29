@@ -1,10 +1,10 @@
-"""Registration of the initial arithmetic demonstration tool."""
+"""Registro da ferramenta inicial de demonstração aritmética."""
 
 from mcp.server import MCPServer
 
 
 def register_sum_two_values_tool(mcp: MCPServer) -> None:
-    """Register the existing sum tool with its current public contract."""
+    """Registra a ferramenta de soma existente com seu contrato público atual."""
 
     @mcp.tool(name="sum_two_integers", structured_output=True)
     def sum_two_integers(value_one: int, value_two: int) -> int:

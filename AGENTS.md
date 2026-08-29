@@ -14,7 +14,7 @@ This is a Python 3.13 MCP hub packaged from `src/`. The executable entry point i
 
 ## Coding Style & Naming Conventions
 
-Use four spaces, type annotations, concise module docstrings, and double quotes. Ruff is configured with an 88-character line length and the `E`, `F`, `I`, and `UP` rule sets; run `uv run ruff check .` and `uv run ruff format --check .` before submitting. Use `snake_case` for modules, functions, and variables; `PascalCase` for classes. Prefer registration functions such as `register_sum_two_values_tool` and keep the public MCP name explicit, e.g. `sum_two_integers`.
+Use four spaces, type annotations, concise module docstrings, and double quotes. All docstrings must be written in pt-BR (Brazilian Portuguese), including module, class, and function/method docstrings. Ruff is configured with an 88-character line length and the `E`, `F`, `I`, and `UP` rule sets; run `uv run ruff check .` and `uv run ruff format --check .` before submitting. Use `snake_case` for modules, functions, and variables; `PascalCase` for classes. Prefer registration functions such as `register_sum_two_values_tool` and keep the public MCP name explicit, e.g. `sum_two_integers`.
 
 ## Testing Guidelines
 

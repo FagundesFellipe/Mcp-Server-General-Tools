@@ -1,1 +1,1 @@
-"""As integrações de registro, métricas e rastreamento estarão disponíveis neste pacote."""
+"""As integrações de registro, métricas e rastreamento ficarão neste pacote."""
