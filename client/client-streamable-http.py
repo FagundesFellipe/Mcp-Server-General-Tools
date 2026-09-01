@@ -10,7 +10,6 @@ async def main() -> None:
     server_url = str(get_settings().server_url)
 
     async with streamable_http_client(server_url) as (read_stream, write_stream):
-
         async with ClientSession(read_stream, write_stream) as session:
             await session.initialize()
 
@@ -21,10 +20,9 @@ async def main() -> None:
                 print(f"- {tool.name}: {tool.description}")
 
             result = await session.call_tool(
-                "sum_two_integers",
+                "consultar_fatura_por_id",
                 arguments={
-                    "value_one": 2,
-                    "value_two": 3,
+                    "fatura_id": "FAT-2026-0001",
                 },
             )
 

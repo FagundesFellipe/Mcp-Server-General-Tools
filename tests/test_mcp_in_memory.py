@@ -16,17 +16,18 @@ def test_in_memory_client_initializes_and_discovers_tools() -> None:
             tools = await client.list_tools()
             return [tool.name for tool in tools.tools]
 
-    assert asyncio.run(exercise_protocol()) == ["sum_two_integers"]
+    assert asyncio.run(exercise_protocol()) == ["consultar_fatura_por_id"]
 
 
 def test_in_memory_client_calls_tool_without_network() -> None:
     """Uma chamada de ferramenta usa o protocolo MCP sem vincular uma porta HTTP."""
 
-    async def call_sum() -> int:
+    async def call_invoice() -> str:
         async with Client(create_mcp_server(Settings()), mode="legacy") as client:
             result = await client.call_tool(
-                "sum_two_integers", {"value_one": 2, "value_two": 3}
+                "consultar_fatura_por_id", {"fatura_id": "FAT-2026-0001"}
             )
-            return result.structured_content["result"]
+            assert result.structured_content is not None
+            return result.structured_content["fatura_id"]
 
-    assert asyncio.run(call_sum()) == 5
+    assert asyncio.run(call_invoice()) == "FAT-2026-0001"

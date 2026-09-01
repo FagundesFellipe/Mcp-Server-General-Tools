@@ -3,9 +3,9 @@ name = "mcp-server"
 version = "0.1.0"
 description = "Private MCP hub for reusable agent tools"
 readme = "README.md"
-requires-python = ">=3.13"
+requires-python = ">=3.13,<3.14"
 dependencies = [
-    "mcp[cli]>=2.1.1",
+    "mcp[cli]==2.1.1",
     "pydantic-settings>=2.15.0",
     "structlog>=26.1.0",
 ]

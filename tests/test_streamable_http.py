@@ -38,4 +38,4 @@ def test_streamable_http_initializes_and_lists_tools() -> None:
             finally:
                 server.should_exit = True
 
-    assert asyncio.run(exercise_transport()) == ["sum_two_integers"]
+    assert asyncio.run(exercise_transport()) == ["consultar_fatura_por_id"]

@@ -12,7 +12,9 @@ from starlette.routing import Mount
 
 from mcp_hub.config import Settings
 from mcp_hub.resources.greeting import register_greeting_resource
-from mcp_hub.tools.arithmetic import register_sum_two_values_tool
+from mcp_hub.tools.invoices.application import ConsultarFaturaUseCase
+from mcp_hub.tools.invoices.infrastructure import RepositorioFaturasEmMemoria
+from mcp_hub.tools.invoices.mcp_adapter import criar_consultar_fatura_por_id_tool
 
 
 def create_mcp_server(settings: Settings) -> MCPServer:
@@ -25,13 +27,17 @@ def create_mcp_server(settings: Settings) -> MCPServer:
             "frequentemente em meus agentes. LangChain"
         ),
         log_level=settings.log_level,
+        tools=[
+            criar_consultar_fatura_por_id_tool(
+                ConsultarFaturaUseCase(RepositorioFaturasEmMemoria())
+            )
+        ],
     )
 
     @mcp.custom_route("/health", methods=["GET"], include_in_schema=False)
     async def health_check(request: Request) -> Response:
         return JSONResponse({"status": "ok"})
 
-    register_sum_two_values_tool(mcp)
     register_greeting_resource(mcp)
     return mcp
 

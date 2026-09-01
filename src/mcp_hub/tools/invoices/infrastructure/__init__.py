@@ -1,1 +1,7 @@
-"""Os adaptadores de infraestrutura de faturas ficarão neste pacote."""
+"""Adaptadores de infraestrutura de faturas."""
+
+from mcp_hub.tools.invoices.infrastructure.repositorio_em_memoria import (
+    RepositorioFaturasEmMemoria,
+)
+
+__all__ = ["RepositorioFaturasEmMemoria"]
