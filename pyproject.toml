@@ -8,10 +8,12 @@ dependencies = [
     "mcp[cli]==2.1.1",
     "pydantic-settings>=2.15.0",
     "structlog>=26.1.0",
+    "uvicorn>=0.52.4",
 ]
 
 [dependency-groups]
 dev = [
+    "opentelemetry-sdk>=1.44.0",
     "pytest>=8.0.0",
     "ruff>=0.14.0",
 ]

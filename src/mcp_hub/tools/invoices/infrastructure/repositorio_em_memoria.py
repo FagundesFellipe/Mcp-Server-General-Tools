@@ -3,6 +3,7 @@
 from datetime import date
 from decimal import Decimal
 
+from mcp_hub.observability import medir_dependencia, observar_componente
 from mcp_hub.tools.invoices.application.ports import FalhaTecnicaRepositorioFaturas
 from mcp_hub.tools.invoices.contracts.internal import FaturaInterna
 
@@ -42,6 +43,8 @@ class RepositorioFaturasEmMemoria:
 
     def buscar_por_id_publico(self, fatura_id_publico: str) -> FaturaInterna | None:
         """Retorna a fatura previsível ou simula uma falha da infraestrutura."""
-        if self._falhar_ao_consultar:
-            raise FalhaTecnicaRepositorioFaturas
-        return self._faturas.get(fatura_id_publico)
+        with observar_componente("repositorio.faturas_em_memoria"):
+            with medir_dependencia("repositorio_faturas_em_memoria"):
+                if self._falhar_ao_consultar:
+                    raise FalhaTecnicaRepositorioFaturas
+                return self._faturas.get(fatura_id_publico)

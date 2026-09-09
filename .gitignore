@@ -13,5 +13,8 @@ wheels/
 .env
 .firecrawl
 
+# Registros operacionais locais
+logs/
+
 # Agentes de código
 .claude

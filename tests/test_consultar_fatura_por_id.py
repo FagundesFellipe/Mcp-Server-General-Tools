@@ -160,7 +160,7 @@ def test_protocolo_mcp_aplica_acl_e_retorna_saida_estruturada() -> None:
         "resumo",
     }
     assert "FATURA_NAO_ENCONTRADA" in erro_nao_encontrada
-    assert "extra_forbidden" in erro_campo_extra
+    assert "ENTRADA_INVALIDA" in erro_campo_extra
 
 
 def test_protocolo_mcp_converte_falha_tecnica_em_erro_publico() -> None:

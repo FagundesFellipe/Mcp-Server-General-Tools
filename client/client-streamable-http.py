@@ -22,7 +22,7 @@ async def main() -> None:
             result = await session.call_tool(
                 "consultar_fatura_por_id",
                 arguments={
-                    "fatura_id": "FAT-2026-0001",
+                    "fatura_id": "FAT-202-0001",
                 },
             )
 

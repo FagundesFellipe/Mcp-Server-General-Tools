@@ -1,5 +1,6 @@
 """Caso de uso de consulta de uma fatura fictícia."""
 
+from mcp_hub.observability import observar_componente
 from mcp_hub.tools.invoices.application.ports import (
     FalhaTecnicaRepositorioFaturas,
     RepositorioFaturas,
@@ -24,11 +25,14 @@ class ConsultarFaturaUseCase:
 
     def executar(self, comando: ConsultarFatura) -> FaturaInterna:
         """Consulta a fatura e distingue ausência de uma falha técnica."""
-        try:
-            fatura = self._repositorio.buscar_por_id_publico(comando.fatura_id_publico)
-        except FalhaTecnicaRepositorioFaturas as error:
-            raise FalhaConsultaFatura from error
+        with observar_componente("caso_de_uso.consultar_fatura"):
+            try:
+                fatura = self._repositorio.buscar_por_id_publico(
+                    comando.fatura_id_publico
+                )
+            except FalhaTecnicaRepositorioFaturas as error:
+                raise FalhaConsultaFatura from error
 
-        if fatura is None:
-            raise FaturaNaoEncontrada
-        return fatura
+            if fatura is None:
+                raise FaturaNaoEncontrada
+            return fatura

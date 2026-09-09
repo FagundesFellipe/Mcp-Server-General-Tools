@@ -8,17 +8,22 @@ from mcp.server.transport_security import TransportSecuritySettings
 from starlette.applications import Starlette
 from starlette.requests import Request
 from starlette.responses import JSONResponse, Response
-from starlette.routing import Mount
+from starlette.routing import Mount, Route
 
 from mcp_hub.config import Settings
+from mcp_hub.observability import Observabilidade
 from mcp_hub.resources.greeting import register_greeting_resource
 from mcp_hub.tools.invoices.application import ConsultarFaturaUseCase
 from mcp_hub.tools.invoices.infrastructure import RepositorioFaturasEmMemoria
 from mcp_hub.tools.invoices.mcp_adapter import criar_consultar_fatura_por_id_tool
 
 
-def create_mcp_server(settings: Settings) -> MCPServer:
+def create_mcp_server(
+    settings: Settings,
+    observabilidade: Observabilidade | None = None,
+) -> MCPServer:
     """Construir o servidor MCP e registrar suas capacidades públicas."""
+    observabilidade_compartilhada = observabilidade or Observabilidade()
     mcp = MCPServer(
         name="General_Tools_MCP",
         version="1.0.0",
@@ -29,7 +34,8 @@ def create_mcp_server(settings: Settings) -> MCPServer:
         log_level=settings.log_level,
         tools=[
             criar_consultar_fatura_por_id_tool(
-                ConsultarFaturaUseCase(RepositorioFaturasEmMemoria())
+                ConsultarFaturaUseCase(RepositorioFaturasEmMemoria()),
+                observabilidade_compartilhada,
             )
         ],
     )
@@ -44,7 +50,8 @@ def create_mcp_server(settings: Settings) -> MCPServer:
 
 def create_asgi_app(settings: Settings) -> Starlette:
     """Cria o host ASGI responsável pelo ciclo de vida do gerenciador de sessões MCP."""
-    mcp = create_mcp_server(settings)
+    observabilidade = Observabilidade()
+    mcp = create_mcp_server(settings, observabilidade)
 
     @asynccontextmanager
     async def lifespan(_: Starlette) -> AsyncIterator[None]:
@@ -54,9 +61,19 @@ def create_asgi_app(settings: Settings) -> Starlette:
     mcp_app = mcp.streamable_http_app(
         transport_security=_transport_security(settings),
     )
-    app = Starlette(routes=[Mount("/", app=mcp_app)], lifespan=lifespan)
+    rotas = [Mount("/", app=mcp_app)]
+    if settings.environment != "production":
+        rotas.insert(0, Route("/observability/metrics", _metricas, methods=["GET"]))
+    app = Starlette(routes=rotas, lifespan=lifespan)
     app.state.mcp = mcp
+    app.state.observabilidade = observabilidade
     return app
+
+
+async def _metricas(request: Request) -> Response:
+    """Expõe métricas em memória somente para demonstrar a camada do template."""
+    observabilidade: Observabilidade = request.app.state.observabilidade
+    return JSONResponse(observabilidade.metricas.snapshot())
 
 
 def _transport_security(settings: Settings) -> TransportSecuritySettings:

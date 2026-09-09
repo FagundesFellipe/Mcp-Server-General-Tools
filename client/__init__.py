@@ -1,1 +1,1 @@
-"""Inicia um cliente para teste do servidor MCP usando o tipo de transporte: streamable-http."""
+"""Inicia um cliente de teste com o transporte Streamable HTTP."""

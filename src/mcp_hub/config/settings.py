@@ -1,6 +1,7 @@
 """Configuração carregada de variáveis de ambiente e de arquivos .env opcionais."""
 
 from functools import lru_cache
+from pathlib import Path
 from typing import Literal
 
 from pydantic import AliasChoices, AnyHttpUrl, Field, model_validator
@@ -48,6 +49,10 @@ class Settings(BaseSettings):
     log_level: LogLevel = Field(
         default="INFO",
         validation_alias=AliasChoices("MCP_LOG_LEVEL", "LOG_LEVEL"),
+    )
+    log_directory: Path = Field(
+        default=Path("logs"),
+        validation_alias=AliasChoices("MCP_LOG_DIRECTORY"),
     )
     allowed_hosts_value: str = Field(
         default="",

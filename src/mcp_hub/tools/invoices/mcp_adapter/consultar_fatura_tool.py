@@ -1,8 +1,9 @@
 """Adaptador MCP e ACLs da consulta pública de faturas."""
 
-from mcp.server.mcpserver.exceptions import ToolError
 from mcp_types import ToolAnnotations
 
+from mcp_hub.errors import CategoriaResultado, ErroPublicoDeTool
+from mcp_hub.observability import Observabilidade
 from mcp_hub.server.strict_tool import TipoToolMCP, criar_tool_estrita
 from mcp_hub.tools.invoices.application.consultar_fatura import (
     ConsultarFaturaUseCase,
@@ -23,6 +24,7 @@ DESCRICAO_TOOL_CONSULTAR_FATURA = (
 
 def criar_consultar_fatura_por_id_tool(
     caso_de_uso: ConsultarFaturaUseCase,
+    observabilidade: Observabilidade | None = None,
 ) -> TipoToolMCP:
     """Cria a tool MCP com schemas estritos para sua fronteira pública."""
 
@@ -31,13 +33,9 @@ def criar_consultar_fatura_por_id_tool(
         try:
             fatura = caso_de_uso.executar(comando)
         except FaturaNaoEncontrada as error:
-            raise ToolError(
-                "FATURA_NAO_ENCONTRADA: verifique o fatura_id informado."
-            ) from error
+            raise ErroPublicoDeTool(CategoriaResultado.NAO_ENCONTRADO) from error
         except FalhaConsultaFatura as error:
-            raise ToolError(
-                "CONSULTA_INDISPONIVEL: tente novamente mais tarde."
-            ) from error
+            raise ErroPublicoDeTool(CategoriaResultado.INDISPONIVEL) from error
         return converter_para_saida_publica(fatura)
 
     return criar_tool_estrita(
@@ -52,11 +50,12 @@ def criar_consultar_fatura_por_id_tool(
         ),
         modelo_entrada=EntradaConsultarFaturaPorId,
         modelo_saida=FaturaPublica,
+        observabilidade=observabilidade,
     )
 
 
 def converter_para_saida_publica(fatura: FaturaInterna) -> FaturaPublica:
-    """ACL de Saída - Aplica uma allowlist e valida a resposta antes de expô-la ao agente."""
+    """Aplica uma allowlist e valida a resposta antes de expô-la ao agente."""
     return FaturaPublica.model_validate(
         {
             "fatura_id": fatura.fatura_id_publico,
